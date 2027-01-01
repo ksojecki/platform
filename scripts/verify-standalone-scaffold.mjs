@@ -156,7 +156,7 @@ async function scaffoldAndVerifyStandaloneApp(appDir, tarballDir) {
   run(
     process.execPath,
     [
-      path.join(REPO_ROOT, 'tooling/cli/dist/bin/generate-project.js'),
+      path.join(REPO_ROOT, 'packages/cli/dist/bin/generate-project.js'),
       'demo-app',
       '--standalone',
       '--dir',

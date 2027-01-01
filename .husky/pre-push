@@ -1,0 +1,14 @@
+# In a worktree git exports GIT_DIR to hooks, which makes `changeset status` miss changesets.
+unset GIT_DIR GIT_INDEX_FILE
+
+pnpm run format:check
+pnpm run lint
+pnpm run check:ui
+pnpm run check:dead-code
+pnpm run check:reexports
+pnpm run check:contract-names
+pnpm run check:duplication
+pnpm run check:module-names
+pnpm exec turbo run build test typecheck
+pnpm run test:scripts
+pnpm exec changeset status --since=origin/main

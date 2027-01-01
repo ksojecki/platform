@@ -22,5 +22,3 @@ Use this library for DTOs, shared auth payloads, and workspace-level helpers tha
 
 - [Library agents](./AGENTS.md)
 - [Root AGENTS](../../AGENTS.md)
-- [delivery loop skill](../../.agents/skills/agent-delivery-loop/SKILL.md)
-- [Workspace development](../../docs/operations/workspace-development.md)

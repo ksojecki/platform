@@ -207,7 +207,7 @@ test('generate-project creates workspaces under the discovered temporary root', 
     const generatedApi = JSON.parse(
       readFileSync(path.join(temporaryRoot, 'apps', projectName, 'server/package.json'), 'utf8'),
     );
-    assert.equal(generatedApi.dependencies['@ksojecki/platform-cli'], 'workspace:*');
+    assert.equal(generatedApi.dependencies['@ksojecki/platform-cli'], 'catalog:');
     assert.equal(generatedApi.scripts.dev, 'start-project cli-smoke');
     assert.equal(generatedApi.scripts.serve, 'start-project cli-smoke');
 

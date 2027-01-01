@@ -1,8 +1,12 @@
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { joinPathFragments, names, type GeneratorTree } from './tree.ts';
 
 export const PURPOSE_UI_VERSION = '0.32.1';
-export const DEFAULT_PLATFORM_VERSION = '0.0.1';
+// All platform packages share one version. Self-reference resolves from both src and dist.
+export const DEFAULT_PLATFORM_VERSION: string = createRequire(import.meta.url)(
+  '@ksojecki/platform-cli/package.json',
+).version;
 
 export interface ProjectTemplateSchema {
   name: string;
@@ -61,7 +65,7 @@ export function resolvePlatformDependency(
   options: NormalizedOptions,
 ): string {
   if (!options.standalone) {
-    return 'workspace:*';
+    return 'catalog:';
   }
   if (options.tarballDir) {
     const slug = packageName.slice('@ksojecki/'.length);

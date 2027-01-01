@@ -17,11 +17,7 @@ export function createWebIndexHtml(options: NormalizedOptions): string {
 `;
 }
 
-export function createStylesCss(options?: Pick<NormalizedOptions, 'standalone'>): string {
-  const webPlatformSource = options?.standalone
-    ? "@source '../node_modules/@ksojecki/platform-web-platform/dist';"
-    : "@source '../../../../libs/web-platform/src/**/*.{ts,tsx}';";
-
+export function createStylesCss(): string {
   return `@import 'tailwindcss';
 
 @plugin "daisyui" {
@@ -32,6 +28,6 @@ export function createStylesCss(options?: Pick<NormalizedOptions, 'standalone'>)
 @import '@ksojecki/purpose-ui/themes/generic.css';
 
 @source '../node_modules/@ksojecki/purpose-ui/dist';
-${webPlatformSource}
+@source '../node_modules/@ksojecki/platform-web-platform/dist';
 `;
 }

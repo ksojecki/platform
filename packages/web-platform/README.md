@@ -38,5 +38,3 @@ Run `await import('@ksojecki/platform-web-platform/test-setup')` in a Vitest set
 
 - [Library agents](./AGENTS.md)
 - [Root AGENTS](../../AGENTS.md)
-- [delivery loop skill](../../.agents/skills/agent-delivery-loop/SKILL.md)
-- [Workspace development](../../docs/operations/workspace-development.md)

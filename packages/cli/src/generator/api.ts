@@ -11,7 +11,7 @@ export function writeApiApp(tree: GeneratorTree, options: NormalizedOptions): vo
   writeApiPackageJson(tree, apiRoot, options);
   writeApiTsConfigs(tree, apiRoot, options);
   writeFile(tree, joinPathFragments(apiRoot, 'vite.config.mts'), createApiViteConfig(options));
-  writeFile(tree, joinPathFragments(apiRoot, 'vitest.config.mts'), createApiVitestConfig(options));
+  writeFile(tree, joinPathFragments(apiRoot, 'vitest.config.mts'), createApiVitestConfig());
   writeFile(tree, joinPathFragments(apiRoot, 'src/main.ts'), createApiMain(options));
   writeFile(tree, joinPathFragments(apiRoot, 'src/database-cli.ts'), createDatabaseCli(options));
   writeFile(
@@ -117,49 +117,11 @@ export default defineConfig(({ mode }) =>
 `;
 }
 
-function createApiVitestConfig(options: NormalizedOptions): string {
-  if (options.standalone) {
-    return `import { defineConfig } from 'vitest/config';
+function createApiVitestConfig(): string {
+  return `import { defineConfig } from 'vitest/config';
 import { vitestNodeConfig } from '@ksojecki/platform-cli/vite';
 
 export default defineConfig(vitestNodeConfig(import.meta.url));
-`;
-  }
-
-  return `import { fileURLToPath } from 'node:url';
-import { configDefaults, defineConfig } from 'vitest/config';
-
-const workspaceRelativeRoot = '../../../';
-const sharedSourcePath = fileURLToPath(
-  new URL(\`\${workspaceRelativeRoot}libs/shared/src/index.ts\`, import.meta.url),
-);
-const serverPlatformSourcePath = fileURLToPath(
-  new URL(
-    \`\${workspaceRelativeRoot}libs/server-platform/src/index.ts\`,
-    import.meta.url,
-  ),
-);
-
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@ksojecki/platform-shared': sharedSourcePath,
-      '@ksojecki/platform-server-platform': serverPlatformSourcePath,
-    },
-    conditions: ['@ksojecki/platform-source'],
-  },
-  test: {
-    globals: true,
-    environment: 'node',
-    include: process.env.VITEST_SUITE === 'integration'
-      ? ['**/*.integration.spec.ts']
-      : ['src/**/*.{spec,test}.ts'],
-    exclude: process.env.VITEST_SUITE === 'integration'
-      ? configDefaults.exclude
-      : [...configDefaults.exclude, '**/*.integration.spec.ts'],
-    passWithNoTests: true,
-  },
-});
 `;
 }
 

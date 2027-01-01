@@ -1,4 +1,4 @@
-# `libs/pages`
+# `packages/pages`
 
 Shared page library. Keep project routes and project config out of it.
 

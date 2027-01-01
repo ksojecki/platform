@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/platform-pages",
-  "version": "0.0.1",
+  "version": "0.0.0",
   "description": "Reusable Fastify routes and React pages for content screens in Ksojecki platform applications.",
   "homepage": "https://github.com/ksojecki/platform#readme",
   "bugs": {

@@ -9,7 +9,7 @@ platform session cookie.
 
 ### Architecture
 
-- **Backend (Fastify)**: OAuth plugin entrypoint (`libs/server-platform/src/lib/plugins/oauth/index.ts`) with implementation files in `libs/server-platform/src/lib/plugins/oauth/`
+- **Backend (Fastify)**: OAuth plugin entrypoint (`packages/server-platform/src/lib/plugins/oauth/index.ts`) with implementation files in `packages/server-platform/src/lib/plugins/oauth/`
 - **Database**: Each application stores OAuth provider credentials in its own PostgreSQL database.
 - **Frontend (React)**: OAuth initiation on login page with callback handler
 - **Session Management**: Standard session cookie created after OAuth callback
@@ -215,7 +215,7 @@ CREATE TABLE oauth_providers (
 
 ### 1. Update Shared Types
 
-Add provider to `libs/shared/src/lib/auth.dto.ts`:
+Add provider to `packages/shared/src/lib/auth.dto.ts`:
 
 ```typescript
 export type OAuthProviderType = 'google' | 'apple' | 'facebook' | 'pocketid' | 'new_provider';
@@ -223,7 +223,7 @@ export type OAuthProviderType = 'google' | 'apple' | 'facebook' | 'pocketid' | '
 
 ### 2. Update OAuth Plugin Modules
 
-Add provider configuration in `libs/server-platform/src/lib/plugins/oauth/oauthConfigs.ts` and update OAuth service logic in `libs/server-platform/src/lib/plugins/oauth/service.ts`:
+Add provider configuration in `packages/server-platform/src/lib/plugins/oauth/oauthConfigs.ts` and update OAuth service logic in `packages/server-platform/src/lib/plugins/oauth/service.ts`:
 
 ```typescript
 const newProviderClientId = process.env.OAUTH_NEW_PROVIDER_CLIENT_ID;
@@ -242,7 +242,7 @@ if (newProviderClientId && newProviderClientSecret) {
 }
 ```
 
-Implement provider-specific user info parsing in `libs/server-platform/src/lib/plugins/oauth/userInfo.ts` and service wiring in `libs/server-platform/src/lib/plugins/oauth/service.ts`.
+Implement provider-specific user info parsing in `packages/server-platform/src/lib/plugins/oauth/userInfo.ts` and service wiring in `packages/server-platform/src/lib/plugins/oauth/service.ts`.
 
 ### 3. Update Login Page
 

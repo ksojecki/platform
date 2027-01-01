@@ -1,4 +1,4 @@
-# `libs/web-platform`
+# `packages/web-platform`
 
 This library owns shared React behavior for auth, account, and shell UI. Keep project-specific routes and copy in the project app.
 

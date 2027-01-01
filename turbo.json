@@ -1,0 +1,30 @@
+{
+  "$schema": "https://v2-11-14.turborepo.dev/schema.json",
+  "agentGuidance": false,
+  "futureFlags": {
+    "affectedUsingTaskInputs": true
+  },
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "test": {
+      "dependsOn": ["@ksojecki/platform-shared#build", "^transit"],
+      "outputs": ["test-output/**", "coverage/**"],
+      "env": ["CI"],
+      "outputLogs": "new-only"
+    },
+    "test:integration": {
+      "cache": false,
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["SERVER_PLATFORM_POSTGRES_TEST_URL"]
+    }
+  }
+}

@@ -27,8 +27,6 @@ It provides the runtime pieces that projects reuse instead of rebuilding auth, s
 - [Library agents](./AGENTS.md)
 - [OAuth integration](./docs/oauth-integration.md)
 - [Root AGENTS](../../AGENTS.md)
-- [delivery loop skill](../../.agents/skills/agent-delivery-loop/SKILL.md)
-- [Workspace development](../../docs/operations/workspace-development.md)
 
 ## Personal access tokens
 

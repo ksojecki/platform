@@ -1,0 +1,23 @@
+{
+  "minLines": 6,
+  "minTokens": 60,
+  "format": ["typescript", "tsx", "javascript", "jsx"],
+  "path": ["packages", "scripts"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.spec.mjs",
+    "**/*.test-utils.ts",
+    "**/*.test-utils.tsx",
+    "**/*.spec.helpers.ts",
+    "**/*.spec.helpers.tsx",
+    "**/test-helpers.ts",
+    "**/*fixtures*"
+  ],
+  "reporters": ["console"],
+  "gitignore": true,
+  "absolute": false,
+  "exitCode": 1
+}

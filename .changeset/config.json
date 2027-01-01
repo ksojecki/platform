@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "fixed": [
+    [
+      "@ksojecki/platform-shared",
+      "@ksojecki/platform-server-platform",
+      "@ksojecki/platform-web-platform",
+      "@ksojecki/platform-pages",
+      "@ksojecki/platform-cli"
+    ]
+  ],
+  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
+    "onlyUpdatePeerDependentsWhenOutOfRange": true
+  }
+}

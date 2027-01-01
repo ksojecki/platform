@@ -1,4 +1,4 @@
-# `libs/server-platform`
+# `packages/server-platform`
 
 This library owns the shared Fastify runtime and platform plugins. Keep project routes and project config out of it.
 
@@ -7,7 +7,7 @@ This library owns the shared Fastify runtime and platform plugins. Keep project 
 - Treat this folder as backend platform code.
 - Keep plugin entrypoints thin. Put business logic in the nearby domain file.
 - Keep Fastify decorators and registration in `index.ts` files.
-- Move project-specific behavior to `projects/*` or to project-scoped config.
+- Move project-specific behavior to the consuming project or to project-scoped config.
 
 ## Validation
 
