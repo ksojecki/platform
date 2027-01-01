@@ -1,6 +1,7 @@
+#!/usr/bin/env node
 // Run a JSON step list in one headless Chrome session and save screenshots.
 //
-//   node packages/cli/src/browser/capture.mjs <spec.json>
+//   capture-page <spec.json>
 //
 // spec = { "outDir": "tmp/browser-check/<run-id>", "steps": [ ... ] }
 // Steps (one key each):
@@ -18,16 +19,20 @@
 //   { "snap": 3000 }                   print the first N characters of the accessibility snapshot
 //   { "shot": "name" }                 save <outDir>/<name>.png
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { startHeadlessChromeDevtools } from './headless-chrome-devtools.mjs';
+import { join, resolve } from 'node:path';
+import { resolveBrowserRoot, startHeadlessChromeDevtools } from './headless-chrome-devtools.mjs';
 
 const specPath = process.argv[2];
+const usage = 'Usage: capture-page <spec.json>';
+if (specPath === '--help') {
+  console.log(usage);
+  process.exit(0);
+}
 if (!specPath) {
-  throw new Error('Usage: node capture.mjs <spec.json>');
+  throw new Error(usage);
 }
 const spec = JSON.parse(await readFile(specPath, 'utf8'));
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const repoRoot = resolveBrowserRoot();
 const outDir = resolve(repoRoot, spec.outDir ?? 'tmp/browser-check');
 await mkdir(outDir, { recursive: true });
 

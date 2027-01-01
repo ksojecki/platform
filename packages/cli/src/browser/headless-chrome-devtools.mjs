@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   Browser,
   ChromeReleaseChannel,
@@ -12,9 +11,20 @@ import {
 } from '@puppeteer/browsers';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { findWorkspaceRoot } from '../../bin/workspace.ts';
 
-const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../');
 const require = createRequire(import.meta.url);
+
+/** The pnpm workspace root, or the current directory in a project without a workspace. */
+export function resolveBrowserRoot() {
+  try {
+    return findWorkspaceRoot();
+  } catch {
+    return process.cwd();
+  }
+}
+
+const workspaceRoot = resolveBrowserRoot();
 
 function compareBuildIds(left, right) {
   const leftParts = left.split('.').map(Number);
@@ -80,12 +90,14 @@ function inheritedSafeEnvironment() {
   return env;
 }
 
-export async function startHeadlessChromeDevtools() {
+/** How to run the Chrome DevTools MCP server with an isolated headless Chrome. */
+export async function headlessChromeDevtoolsCommand(extraArgs = []) {
   const packagePath = require.resolve('chrome-devtools-mcp/package.json');
   const { bin } = require(packagePath);
   const serverPath = require.resolve(resolve(dirname(packagePath), bin['chrome-devtools-mcp']));
   const executablePath = await resolveCachedChromeForTesting();
-  const transport = new StdioClientTransport({
+
+  return {
     command: process.execPath,
     args: [
       serverPath,
@@ -100,10 +112,15 @@ export async function startHeadlessChromeDevtools() {
       '1280x800',
       '--executablePath',
       executablePath,
+      ...extraArgs,
     ],
     cwd: workspaceRoot,
     env: inheritedSafeEnvironment(),
-  });
+  };
+}
+
+export async function startHeadlessChromeDevtools() {
+  const transport = new StdioClientTransport(await headlessChromeDevtoolsCommand());
   const client = new Client({ name: 'platform-headless-browser-check', version: '1.0.0' });
 
   try {

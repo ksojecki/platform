@@ -53,6 +53,10 @@ Each command has `--help`.
 - `launch-project <name>`: runs `turbo watch dev` for the API, waits for HTTPS and opens Chrome. `--no-browser` keeps the server in the terminal.
 - `start-project <name>`: creates a missing development database (the role needs `CREATEDB`), applies migrations and starts the compiled API. It never creates users; use the project's `db:initialize` for the first administrator. Telemetry starts only with `OTEL_ENABLED=true`.
 - `setup-certs`: creates the local HTTPS certificate in `.cert/`.
+- `capture-page <spec.json>`: runs a JSON step list in headless Chrome and saves screenshots. The step reference is at the top of the installed `dist/src/browser/capture.mjs`.
+- `headless-chrome-devtools`: serves Chrome DevTools MCP over stdio with an isolated headless Chrome; extra options go to `chrome-devtools-mcp`.
+
+Both browser commands work from the pnpm workspace root, or the current directory outside a workspace. They use Chrome for Testing from `PUPPETEER_CACHE_DIR` (default `tmp/puppeteer` there) and download it on first use.
 
 ## Links
 

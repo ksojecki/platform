@@ -6,6 +6,8 @@
     ".": {
       // Run directly by package.json scripts and hooks.
       "entry": ["scripts/*.mjs"],
+      // Creates the dev-mode certificate in scripts/standalone-server-health.mjs.
+      "ignoreBinaries": ["openssl"],
     },
     "packages/server-platform": {
       // Loaded by consumers with `node --import`, before the app imports `http`.
@@ -14,12 +16,8 @@
       "ignoreDependencies": ["pino-pretty", "pino-opentelemetry-transport"],
     },
     "packages/cli": {
-      "entry": [
-        // Package bins.
-        "bin/*.ts",
-        // Run directly with node to capture screenshots.
-        "src/browser/capture.mjs",
-      ],
+      // Package bins.
+      "entry": ["bin/*.ts"],
     },
   },
 }

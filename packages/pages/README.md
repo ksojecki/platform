@@ -6,10 +6,19 @@ Requires Node.js 26 and PostgreSQL.
 
 ## Install
 
+Every peer dependency is optional, so install only the side your package uses. `./shared` needs none.
+
+Server (`./server`, `./shared`):
+
 ```sh
-npm install @ksojecki/platform-pages @ksojecki/platform-server-platform @ksojecki/platform-web-platform \
-  @ksojecki/purpose-ui fastify @tanstack/react-query i18next react react-dom react-i18next react-router \
-  tailwindcss daisyui
+npm install @ksojecki/platform-pages @ksojecki/platform-server-platform fastify
+```
+
+Web (`./ui`, `./shared`):
+
+```sh
+npm install @ksojecki/platform-pages @ksojecki/platform-web-platform @ksojecki/purpose-ui \
+  @tanstack/react-query i18next react react-dom react-i18next react-router tailwindcss daisyui
 ```
 
 ## Usage

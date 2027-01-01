@@ -5,11 +5,8 @@ export function findWorkspaceRoot(startDirectory = process.cwd()) {
   let directory = path.resolve(startDirectory);
 
   while (true) {
-    const hasPnpmWorkspace = existsSync(path.join(directory, 'pnpm-workspace.yaml'));
-    const hasTurboWorkspace =
-      existsSync(path.join(directory, 'package.json')) &&
-      existsSync(path.join(directory, 'turbo.json'));
-    if (hasPnpmWorkspace || hasTurboWorkspace) {
+    // Only this marks the root: Turbo package configurations put turbo.json in nested packages.
+    if (existsSync(path.join(directory, 'pnpm-workspace.yaml'))) {
       return directory;
     }
 

@@ -13,7 +13,9 @@
     "directory": "packages/cli"
   },
   "bin": {
+    "capture-page": "./src/browser/capture.mjs",
     "generate-project": "./bin/generate-project.ts",
+    "headless-chrome-devtools": "./src/browser/headless-chrome-devtools-server.mjs",
     "launch-project": "./bin/launch-project.ts",
     "setup-certs": "./bin/setup-certs.ts",
     "start-project": "./bin/start-project.ts"
@@ -32,7 +34,9 @@
   },
   "publishConfig": {
     "bin": {
+      "capture-page": "./dist/src/browser/capture.mjs",
       "generate-project": "./dist/bin/generate-project.js",
+      "headless-chrome-devtools": "./dist/src/browser/headless-chrome-devtools-server.mjs",
       "launch-project": "./dist/bin/launch-project.js",
       "setup-certs": "./dist/bin/setup-certs.js",
       "start-project": "./dist/bin/start-project.js"
@@ -48,7 +52,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.lib.json && chmod +x dist/bin/*.js",
+    "build": "tsc -p tsconfig.lib.json && chmod +x dist/bin/*.js dist/src/browser/*.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
     "test": "vitest run --config vitest.config.mts",
     "test:integration": "VITEST_SUITE=integration vitest run --config vitest.config.mts"
@@ -72,7 +76,7 @@
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "@ksojecki/platform-server-platform": "workspace:*",
+    "@ksojecki/platform-server-platform": "workspace:^",
     "vite": ">=8.0.0",
     "vitest": ">=5.0.0"
   },
