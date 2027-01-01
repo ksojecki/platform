@@ -1,0 +1,111 @@
+{
+  "name": "@ksojecki/platform-web-platform",
+  "version": "0.0.1",
+  "description": "React web runtime, auth pages and client and server rendering for Ksojecki platform applications.",
+  "homepage": "https://github.com/ksojecki/platform#readme",
+  "bugs": {
+    "url": "https://github.com/ksojecki/platform/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksojecki/platform.git",
+    "directory": "packages/web-platform"
+  },
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@ksojecki/platform-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "@ksojecki/platform-source": "./src/server.tsx",
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./test-setup": {
+      "@ksojecki/platform-source": "./src/test-setup.tsx",
+      "types": "./dist/test-setup.d.ts",
+      "import": "./dist/test-setup.js",
+      "default": "./dist/test-setup.js"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      "./package.json": "./package.json",
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js",
+        "default": "./dist/server.js"
+      },
+      "./test-setup": {
+        "types": "./dist/test-setup.d.ts",
+        "import": "./dist/test-setup.js",
+        "default": "./dist/test-setup.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.mts && tsc -p tsconfig.lib.json",
+    "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
+    "test": "vitest run --config vitest.config.mts",
+    "test:account-sections": "vitest run --config vitest.config.mts src/lib/account/useDefaultAccountSections.spec.tsx"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.34",
+    "@ksojecki/platform-shared": "workspace:*",
+    "react-hook-form": "^7.94.0",
+    "react-icons": "5.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@ksojecki/purpose-ui": "catalog:",
+    "@tanstack/react-query": "5.108.11",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "i18next": "27.2.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "@ksojecki/purpose-ui": ">=0.32.1 <1",
+    "@tanstack/react-query": "^5.108.11",
+    "@testing-library/react": "^16.3.0",
+    "i18next": "^27.2.10",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "vitest": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@testing-library/react": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  }
+}

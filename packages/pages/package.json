@@ -1,0 +1,93 @@
+{
+  "name": "@ksojecki/platform-pages",
+  "version": "0.0.1",
+  "description": "Reusable Fastify routes and React pages for content screens in Ksojecki platform applications.",
+  "homepage": "https://github.com/ksojecki/platform#readme",
+  "bugs": {
+    "url": "https://github.com/ksojecki/platform/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksojecki/platform.git",
+    "directory": "packages/pages"
+  },
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./shared": {
+      "@ksojecki/platform-source": "./src/shared/index.ts",
+      "types": "./dist/shared/index.d.ts",
+      "import": "./dist/shared/index.js",
+      "default": "./dist/shared/index.js"
+    },
+    "./server": {
+      "@ksojecki/platform-source": "./src/server/index.ts",
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js",
+      "default": "./dist/server/index.js"
+    },
+    "./ui": {
+      "@ksojecki/platform-source": "./src/ui/index.ts",
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js",
+      "default": "./dist/ui/index.js"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      "./package.json": "./package.json",
+      "./shared": {
+        "types": "./dist/shared/index.d.ts",
+        "import": "./dist/shared/index.js",
+        "default": "./dist/shared/index.js"
+      },
+      "./server": {
+        "types": "./dist/server/index.d.ts",
+        "import": "./dist/server/index.js",
+        "default": "./dist/server/index.js"
+      },
+      "./ui": {
+        "types": "./dist/ui/index.d.ts",
+        "import": "./dist/ui/index.js",
+        "default": "./dist/ui/index.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.mts && tsc -p tsconfig.lib.json",
+    "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
+    "test": "vitest run --config vitest.config.mts",
+    "test:integration": "VITEST_SUITE=integration vitest run --config vitest.config.mts"
+  },
+  "dependencies": {
+    "@ksojecki/platform-server-platform": "workspace:*",
+    "@ksojecki/platform-web-platform": "workspace:*"
+  },
+  "devDependencies": {
+    "@ksojecki/purpose-ui": "catalog:",
+    "@tanstack/react-query": "5.108.11",
+    "@testing-library/react": "16.3.3",
+    "fastify": "^5.12.10",
+    "i18next": "27.2.17",
+    "jsdom": "31.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "@ksojecki/purpose-ui": ">=0.32.1 <1",
+    "fastify": "^5.12.10",
+    "react": "^19.0.0",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5"
+  }
+}

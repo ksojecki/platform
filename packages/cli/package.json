@@ -1,0 +1,90 @@
+{
+  "name": "@ksojecki/platform-cli",
+  "version": "0.0.1",
+  "description": "Command-line tools that generate and run Ksojecki platform projects.",
+  "homepage": "https://github.com/ksojecki/platform#readme",
+  "bugs": {
+    "url": "https://github.com/ksojecki/platform/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksojecki/platform.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "generate-project": "./bin/generate-project.ts",
+    "launch-project": "./bin/launch-project.ts",
+    "setup-certs": "./bin/setup-certs.ts",
+    "start-project": "./bin/start-project.ts"
+  },
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./vite": {
+      "types": "./dist/src/vite.d.ts",
+      "default": "./src/vite.ts"
+    }
+  },
+  "publishConfig": {
+    "bin": {
+      "generate-project": "./dist/bin/generate-project.js",
+      "launch-project": "./dist/bin/launch-project.js",
+      "setup-certs": "./dist/bin/setup-certs.js",
+      "start-project": "./dist/bin/start-project.js"
+    },
+    "exports": {
+      "./package.json": "./package.json",
+      "./vite": {
+        "types": "./dist/src/vite.d.ts",
+        "import": "./dist/src/vite.js",
+        "default": "./dist/src/vite.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.lib.json && chmod +x dist/bin/*.js",
+    "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
+    "test": "vitest run --config vitest.config.mts",
+    "test:integration": "VITEST_SUITE=integration vitest run --config vitest.config.mts"
+  },
+  "dependencies": {
+    "@ksojecki/platform-shared": "workspace:*",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@puppeteer/browsers": "3.3.3",
+    "chrome-devtools-mcp": "1.17.0",
+    "citty": "0.2.2",
+    "mkcert-cli": "1.5.0",
+    "pg": "8.23.1",
+    "puppeteer-core": "26.3.0",
+    "turbo": "2.11.17"
+  },
+  "devDependencies": {
+    "@ksojecki/platform-server-platform": "workspace:*",
+    "typescript": "7.1.2",
+    "typescript-api": "npm:typescript@6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "@ksojecki/platform-server-platform": "workspace:*",
+    "vite": ">=8.0.0",
+    "vitest": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ksojecki/platform-server-platform": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  }
+}
