@@ -35,3 +35,23 @@ test('starts the installed Chrome DevTools MCP server and lists screenshot tools
     await session.close();
   }
 });
+
+test('adds the default viewport only when the caller did not pass one', async () => {
+  const { headlessChromeDevtoolsCommand } = await vi.importActual<{
+    headlessChromeDevtoolsCommand: (extraArgs: string[]) => Promise<{ args: string[] }>;
+  }>('./headless-chrome-devtools.mjs');
+
+  const defaults = await headlessChromeDevtoolsCommand([]);
+  expect(defaults.args).toContain('1280x800');
+
+  const passed = await Promise.all([
+    headlessChromeDevtoolsCommand(['--viewport=1920x1080']),
+    headlessChromeDevtoolsCommand(['--viewport', '1920x1080']),
+  ]);
+  for (const { args } of passed) {
+    expect(args).not.toContain('1280x800');
+    expect(
+      args.filter((arg) => arg === '--viewport' || arg.startsWith('--viewport=')),
+    ).toHaveLength(1);
+  }
+});

@@ -90,6 +90,12 @@ function inheritedSafeEnvironment() {
   return env;
 }
 
+// The server rejects a repeated --viewport, so the default yields to one the caller passed.
+function defaultViewportArgs(extraArgs) {
+  const passed = extraArgs.some((arg) => arg === '--viewport' || arg.startsWith('--viewport='));
+  return passed ? [] : ['--viewport', '1280x800'];
+}
+
 /** How to run the Chrome DevTools MCP server with an isolated headless Chrome. */
 export async function headlessChromeDevtoolsCommand(extraArgs = []) {
   const packagePath = require.resolve('chrome-devtools-mcp/package.json');
@@ -108,8 +114,7 @@ export async function headlessChromeDevtoolsCommand(extraArgs = []) {
       '--no-usage-statistics',
       '--no-performance-crux',
       '--acceptInsecureCerts',
-      '--viewport',
-      '1280x800',
+      ...defaultViewportArgs(extraArgs),
       '--executablePath',
       executablePath,
       ...extraArgs,
