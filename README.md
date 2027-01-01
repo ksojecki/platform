@@ -26,6 +26,12 @@ pnpm changeset               # record a change for the next release
 
 PostgreSQL tests are skipped unless `SERVER_PLATFORM_POSTGRES_TEST_URL` points at a disposable database.
 
+## Documentation
+
+- [Project template](docs/architecture/project-template.md) and [ADR 0002](docs/architecture/adr/0002-project-template-strategy.md)
+- [Specifications](openspec/specs)
+- [Releasing](docs/releasing.md)
+
 ## License
 
 [MIT](LICENSE)

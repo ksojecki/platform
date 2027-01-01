@@ -1,40 +1,96 @@
 # @ksojecki/platform-web-platform
 
-Shared React library for cross-project web flows.
+React auth pages, account page, app shell, tenant screens, and client and server rendering for platform applications. It talks to [`@ksojecki/platform-server-platform`](https://github.com/ksojecki/platform/blob/main/packages/server-platform/README.md).
 
-It contains the account, auth, and shell pieces that projects compose into their own routes and branding.
+Requires Node.js 26 to build and render on the server.
 
-Vite and Vitest resolve runtime imports from `src/` through the `@ksojecki/platform-source` condition. The package build emits declaration files under its local `dist/` directory for type consumers.
+## Install
 
-Mount the exported `LanguageSynchronizer` inside `AuthProvider` when an app should restore a signed-in user's preferred language. It uses the app's active i18next instance, defaults guests or users without a preference to English, and keeps the document language in sync with language changes.
+```sh
+npm install @ksojecki/platform-web-platform @ksojecki/purpose-ui \
+  @tanstack/react-query i18next react react-dom react-i18next react-router \
+  tailwindcss daisyui
+```
+
+`@testing-library/react` and `vitest` are optional peers, needed only for `test-setup`.
+
+## Usage
+
+```tsx
+import {
+  AuthProvider,
+  initPlatformI18n,
+  LoginPage,
+  platformResources,
+  startClient,
+} from '@ksojecki/platform-web-platform';
+import i18n from 'i18next';
+import { Route, Routes } from 'react-router';
+
+initPlatformI18n(i18n, { resources: platformResources });
+
+function AppRoutes() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            <LoginPage
+              brandLabel="My app"
+              postLoginRedirectTo="/"
+              registerTo="/register"
+              registrationEnabled={false}
+            />
+          }
+        />
+      </Routes>
+    </AuthProvider>
+  );
+}
+
+// Renders into #root, hydrating server-rendered markup when present.
+startClient(AppRoutes);
+```
+
+On the server, render the same routes:
+
+```ts
+import { renderApp } from '@ksojecki/platform-web-platform/server';
+
+export const render = (url: string) => renderApp(url, AppRoutes);
+```
+
+Styles (Tailwind 4; adjust the `@source` paths to your stylesheet's location):
+
+```css
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@import '@ksojecki/purpose-ui/theme.css';
+@import '@ksojecki/purpose-ui/themes/generic.css';
+
+@source '../node_modules/@ksojecki/purpose-ui/dist';
+@source '../node_modules/@ksojecki/platform-web-platform/dist';
+```
+
+## Language
+
+Mount `LanguageSynchronizer` inside `AuthProvider` to restore a signed-in user's preferred language. Guests and users without a preference get English.
 
 ## Tests
 
-Run `await import('@ksojecki/platform-web-platform/test-setup')` in a Vitest setup file, before Testing Library loads. It makes `render()` from `@testing-library/react` wrap the UI in `PlatformPurposeUIProvider`. Do not list it in `setupFiles`: Vitest resolves that without Vite, so inside the monorepo it would load `dist/` instead of source. It needs `vitest` and `@testing-library/react`.
+Call `await import('@ksojecki/platform-web-platform/test-setup')` in a Vitest setup file, before Testing Library loads. `render()` then wraps the UI in `PlatformPurposeUIProvider`. Do not list the path in `setupFiles`: Vitest resolves that without Vite.
 
 ## Consent
 
-- `readStoredConsent` and `storeConsent` (in `src/lib/consent/consentPreference.ts`) persist the RUM decision as `{ v: 1, rum, at }` under a key the app chooses. Missing, corrupt or unknown-version values mean undecided.
-- `useConsent(storageKey)` returns `{ choice, accept, reject, withdraw }`, where `choice` is `'undecided' | 'accepted' | 'rejected'`. It drives `window.dtrum` (`enable()` on accept and on mount when accepted, `disable()` on withdraw). The agent must load in opt-in mode, so it records nothing until enabled.
+- `readStoredConsent` and `storeConsent` persist the monitoring (RUM) decision as `{ v: 1, rum, at }` under a key the app chooses. Missing, corrupt or unknown-version values mean undecided.
+- `useConsent(storageKey)` returns `{ choice, accept, reject, withdraw }`. It calls `window.dtrum.enable()` and `disable()`, so the agent must load in opt-in mode.
 
-## Responsibilities
+## Links
 
-- Provide auth pages, hooks, and client-side auth state
-- Provide shared account page composition
-- Synchronize the active app language with the signed-in user's preference
-- Provide shared shell and navigation building blocks
-- Keep common frontend flows aligned across projects
-
-## Key paths
-
-- `src/lib/auth/`
-- `src/lib/account/`
-- `src/lib/shell/`
-- `src/lib/auth/OAuthCallbackPage.tsx`
-- `src/lib/shell/PublicLayout.tsx` (the purpose-ui `PublicLayout` plus `<html lang>`), `src/lib/shell/AccountControls.tsx`, `src/lib/shell/AccountLayout.tsx`; `Navbar` and `PlatformFooter` are re-exported from `@ksojecki/purpose-ui/layout`
-- `src/index.ts`
-
-## Related Docs
-
-- [Library agents](./AGENTS.md)
-- [Root AGENTS](../../AGENTS.md)
+- [Repository](https://github.com/ksojecki/platform) and [releases](https://github.com/ksojecki/platform/releases)
+- [Licence: MIT](https://github.com/ksojecki/platform/blob/main/LICENSE)

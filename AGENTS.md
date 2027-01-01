@@ -3,7 +3,10 @@
 ## Layout
 
 - `packages/{shared,server-platform,web-platform,pages,cli}`: the published `@ksojecki/platform-*` packages. Each has a `README.md` and an `AGENTS.md`.
-- `scripts/`: repository checks and the standalone scaffold verification.
+- `scripts/`: repository checks, the standalone scaffold verification and the release scripts.
+- [`docs/releasing.md`](docs/releasing.md): how releases work and how to recover one.
+- [`docs/architecture/project-template.md`](docs/architecture/project-template.md) and [ADR 0002](docs/architecture/adr/0002-project-template-strategy.md): what the generator creates and why.
+- `openspec/specs/`: behaviour specs (OpenSpec); plan behaviour changes there and keep `pnpm run check:specs` passing.
 
 ## Commands
 

@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # One pnpm workspace; the root directory covers every package and the catalog.
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+    # Wait before taking fresh releases. Security updates ignore the cooldown.
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directories:
+      - '/'
+      - '/.github/actions/setup'
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'

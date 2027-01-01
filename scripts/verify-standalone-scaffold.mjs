@@ -4,16 +4,10 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACKAGE_NAMES } from './npm-packages.mjs';
 import { verifyServerStarts } from './standalone-server-health.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PLATFORM_PACKAGES = [
-  '@ksojecki/platform-shared',
-  '@ksojecki/platform-server-platform',
-  '@ksojecki/platform-web-platform',
-  '@ksojecki/platform-pages',
-  '@ksojecki/platform-cli',
-];
 
 function run(command, args, cwd, env = process.env) {
   execFileSync(command, args, { cwd, env, stdio: 'inherit' });
@@ -137,11 +131,11 @@ function buildAndPackPlatformPackages(tarballDir) {
   console.log('[verify-standalone] Building platform packages...');
   run(
     'pnpm',
-    ['exec', 'turbo', 'run', 'build', ...PLATFORM_PACKAGES.map((pkg) => `--filter=${pkg}`)],
+    ['exec', 'turbo', 'run', 'build', ...PACKAGE_NAMES.map((pkg) => `--filter=${pkg}`)],
     REPO_ROOT,
   );
   console.log(`[verify-standalone] Packing platform packages into ${tarballDir}...`);
-  for (const pkg of PLATFORM_PACKAGES) {
+  for (const pkg of PACKAGE_NAMES) {
     run('pnpm', ['--filter', pkg, 'pack', '--pack-destination', tarballDir], REPO_ROOT);
   }
   const tarballs = readdirSync(tarballDir).filter((file) => file.endsWith('.tgz'));

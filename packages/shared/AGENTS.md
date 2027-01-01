@@ -4,7 +4,7 @@ This library owns shared DTOs and workspace configuration helpers. Keep project-
 
 ## Ownership
 
-- Treat this folder as platform code for both projects.
+- Treat this folder as platform code for every consuming application.
 - Keep exports stable. Changes here can affect backend and frontend code at once.
 - Move project-only logic to the consuming project or a library in that project.
 

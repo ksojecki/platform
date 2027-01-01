@@ -1,20 +1,58 @@
 # @ksojecki/platform-pages
 
-Shared page library for workspace apps. Entry points are split by runtime:
+Markdown content pages for platform applications: database migrations, Fastify routes and React screens.
 
-- `./shared` - framework-neutral page contracts and helpers
-- `./server` - Fastify page registration
-- `./ui` - React page components
+Requires Node.js 26 and PostgreSQL.
 
-Exports:
+## Install
 
-- `./shared` - page DTOs
-- `./server` - `pagesServerPlugin({ migrations })`, `registerPagesRoutes`, `createPageStore`, `pagesSchemaMigrations` (scope `pages`, v1)
-- `./ui` - `ContentPage`, `ContentManagementPage`, `renderMarkdown`, `loadPages`, `loadPageBySlug`, `pagesI18nResources` (`content` namespace)
+```sh
+npm install @ksojecki/platform-pages @ksojecki/platform-server-platform @ksojecki/platform-web-platform \
+  @ksojecki/purpose-ui fastify @tanstack/react-query i18next react react-dom react-i18next react-router \
+  tailwindcss daisyui
+```
 
-The host app composes `[...platformPostgresMigrations, ...pagesSchemaMigrations, <its own seed>]`, merges `pagesI18nResources` into its i18n resources, owns route paths and nav entries, and adds `@source` for `node_modules/@ksojecki/platform-pages/dist` to its Tailwind CSS. Never change the v1 SQL: deployed databases verify its checksum.
+## Usage
 
-## Related Docs
+Server:
 
-- [Library agents](./AGENTS.md)
-- [Root AGENTS](../../AGENTS.md)
+```ts
+import { platformPostgresMigrations, startProjectServer } from '@ksojecki/platform-server-platform';
+import {
+  createPagesTitleMigration,
+  pagesSchemaMigrations,
+  pagesServerPlugin,
+} from '@ksojecki/platform-pages/server';
+
+// Apply these with applyPostgresMigrations before the first start.
+export const migrations = [
+  ...platformPostgresMigrations,
+  ...pagesSchemaMigrations,
+  createPagesTitleMigration(2), // your next free `pages` version
+];
+
+startProjectServer({
+  projectId: 'my-app',
+  project: { projectId: 'my-app', database: { backend: 'postgres', seedInitialUser: false } },
+  plugins: [pagesServerPlugin({ migrations })],
+});
+```
+
+React:
+
+```tsx
+import { ContentPage, pagesI18nResources } from '@ksojecki/platform-pages/ui';
+import { platformResources } from '@ksojecki/platform-web-platform';
+import { Route } from 'react-router';
+
+export const resources = { en: { ...platformResources.en, ...pagesI18nResources.en } };
+
+export const pageRoute = <Route path="/:slug" element={<ContentPage />} />;
+```
+
+Page types are in `@ksojecki/platform-pages/shared`. The app owns route paths and navigation, and adds `@source` for `node_modules/@ksojecki/platform-pages/dist` to its Tailwind CSS. Never change the v1 migration SQL: deployed databases verify its checksum.
+
+## Links
+
+- [Repository](https://github.com/ksojecki/platform) and [releases](https://github.com/ksojecki/platform/releases)
+- [Licence: MIT](https://github.com/ksojecki/platform/blob/main/LICENSE)

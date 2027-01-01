@@ -39,7 +39,7 @@ OAUTH_POCKETID_ISSUER=https://id.example.com
 OAUTH_POCKETID_CLIENT_ID=your-pocket-id-client-id
 OAUTH_POCKETID_CLIENT_SECRET=your-pocket-id-client-secret
 
-# Optional: offer only these providers (staging uses pocketid), or none.
+# Optional: offer only these providers or none.
 # Unset offers every provider whose credentials are set.
 # OAUTH_PROVIDERS=pocketid
 
@@ -223,7 +223,7 @@ export type OAuthProviderType = 'google' | 'apple' | 'facebook' | 'pocketid' | '
 
 ### 2. Update OAuth Plugin Modules
 
-Add provider configuration in `packages/server-platform/src/lib/plugins/oauth/oauthConfigs.ts` and update OAuth service logic in `packages/server-platform/src/lib/plugins/oauth/service.ts`:
+Add provider configuration in `packages/server-platform/src/lib/plugins/oauth/providers.ts` and update OAuth service logic in `packages/server-platform/src/lib/plugins/oauth/service.ts`:
 
 ```typescript
 const newProviderClientId = process.env.OAUTH_NEW_PROVIDER_CLIENT_ID;
@@ -246,7 +246,7 @@ Implement provider-specific user info parsing in `packages/server-platform/src/l
 
 ### 3. Update Login Page
 
-Add button in `apps/<name>/web/src/app/auth/loginPage.tsx`:
+Add a button in `packages/web-platform/src/lib/auth/OAuthButtons.tsx`:
 
 ```typescript
 <button
