@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/platform-shared",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared contracts, types and utilities for Ksojecki platform applications.",
   "homepage": "https://github.com/ksojecki/platform#readme",
   "bugs": {

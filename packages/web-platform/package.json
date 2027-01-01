@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/platform-web-platform",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "React web runtime, auth pages and client and server rendering for Ksojecki platform applications.",
   "homepage": "https://github.com/ksojecki/platform#readme",
   "bugs": {
