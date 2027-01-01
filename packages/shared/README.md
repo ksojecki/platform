@@ -1,26 +1,32 @@
 # @ksojecki/platform-shared
 
-Shared TypeScript contracts and helpers used by API and web projects.
+Contracts (auth, tenant, user settings, build info) and workspace configuration shared by the server, web and CLI packages of the [Ksojecki platform](https://github.com/ksojecki/platform).
 
-Use this library for DTOs, shared auth payloads, and workspace-level helpers that need one source of truth.
+Requires Node.js 26.
 
-## Responsibilities
+## Install
 
-- Define shared auth DTOs
-- Define shared user settings contracts
-- Expose workspace configuration helpers
-- Keep API and web layers aligned on shared types
+```sh
+npm install @ksojecki/platform-shared
+```
 
-## Key paths
+## Usage
 
-- `src/lib/auth.dto.ts`
-- `src/lib/user-settings.dto.ts`
-- `src/lib/workspaceConfig.ts`
-- `src/index.ts`
+```ts
+import { isLoopbackHostname, loadProjectEnv } from '@ksojecki/platform-shared';
+import type { AuthUser } from '@ksojecki/platform-shared/contracts';
 
-## Related Docs
+// Loads .env and .env.local without overriding variables that are already set.
+loadProjectEnv('my-app');
 
-- [Library agents](./AGENTS.md)
-- [Root AGENTS](../../AGENTS.md)
-- [delivery loop skill](../../.agents/skills/agent-delivery-loop/SKILL.md)
-- [Workspace development](../../docs/operations/workspace-development.md)
+export function describeUser(user: AuthUser, host: string): string {
+  return `${user.displayName} (${isLoopbackHostname(host) ? 'local' : 'remote'})`;
+}
+```
+
+`@ksojecki/platform-shared/contracts` does not read the file system, so it is safe in a browser bundle. The root entry does.
+
+## Links
+
+- [Repository](https://github.com/ksojecki/platform) and [releases](https://github.com/ksojecki/platform/releases)
+- [Licence: MIT](https://github.com/ksojecki/platform/blob/main/LICENSE)

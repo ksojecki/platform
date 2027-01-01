@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Skip exports that their own module also uses. Exports nobody reads still fail.
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      // Run directly by package.json scripts and hooks.
+      "entry": ["scripts/*.mjs"],
+    },
+    "packages/server-platform": {
+      // Loaded by consumers with `node --import`, before the app imports `http`.
+      "entry": ["src/lib/registerTelemetry.ts"],
+      // Pino loads transports by name at runtime (src/lib/logger.ts).
+      "ignoreDependencies": ["pino-pretty", "pino-opentelemetry-transport"],
+    },
+    "packages/cli": {
+      "entry": [
+        // Package bins.
+        "bin/*.ts",
+        // Run directly with node to capture screenshots.
+        "src/browser/capture.mjs",
+      ],
+    },
+  },
+}

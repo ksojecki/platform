@@ -1,53 +1,64 @@
 # @ksojecki/platform-server-platform
 
-Shared Fastify server library for workspace APIs.
+Fastify server runtime for platform applications: PostgreSQL, sessions and auth, OAuth sign-in, an OAuth 2.1 server, personal access tokens, tenants, MCP endpoints, server-side rendering, logging and telemetry.
 
-It provides the runtime pieces that projects reuse instead of rebuilding auth, session, database, OAuth, and SSR wiring in each app.
+Requires Node.js 26 and PostgreSQL.
 
-## Responsibilities
+## Install
 
-- Create the shared Fastify platform runtime
-- Register auth, session, database, and OAuth plugins
-- Expose shared HTTP routes and runtime contracts
-- Support SSR delivery for web apps
-- Provide `helmetContentSecurityPolicy()`, the shared production CSP for Helmet (allows the Dynatrace browser agent; disabled outside production)
+```sh
+npm install @ksojecki/platform-server-platform
+```
 
-## Key paths
+There are no peer dependencies.
 
-- `src/lib/createServerPlatform.ts`
-- `src/lib/contentSecurityPolicy.ts`
-- `src/lib/routes/`
-- `src/lib/plugins/`
-- `src/lib/contracts/`
-- `src/lib/runtime/context.ts`
-- `src/index.ts`
+## Usage
 
-## Related Docs
+Apply the migrations before the first start. The server checks the schema at startup and never changes it.
 
-- [Library agents](./AGENTS.md)
-- [OAuth integration](./docs/oauth-integration.md)
-- [Root AGENTS](../../AGENTS.md)
-- [delivery loop skill](../../.agents/skills/agent-delivery-loop/SKILL.md)
-- [Workspace development](../../docs/operations/workspace-development.md)
+```ts
+import {
+  applyPostgresMigrations,
+  platformPostgresMigrations,
+} from '@ksojecki/platform-server-platform';
+
+void applyPostgresMigrations(process.env.DATABASE_URL ?? '', platformPostgresMigrations);
+```
+
+Then start the server:
+
+```ts
+import { startProjectServer } from '@ksojecki/platform-server-platform';
+
+startProjectServer({
+  projectId: 'my-app',
+  project: {
+    projectId: 'my-app',
+    database: { backend: 'postgres', seedInitialUser: false },
+  },
+});
+```
+
+Set `DATABASE_URL`. Outside production the server serves HTTPS and reads `.cert/localhost-key.pem` and `.cert/localhost-cert.pem` (`setup-certs` from [`@ksojecki/platform-cli`](https://github.com/ksojecki/platform/blob/main/packages/cli/README.md) creates them). With `NODE_ENV=production` it serves HTTP and needs `SESSION_COOKIE_SECRET` (at least 32 bytes) and `OAUTH_REDIRECT_BASE_URL` (public HTTPS origin).
+
+The session cookie is `platform_session`; set `sessionCookieName` in the project config to change it. `helmetContentSecurityPolicy()` builds the production CSP; add external origins with `csp.scriptSrc` and `csp.connectSrc`.
+
+OAuth sign-in setup: [OAuth integration](https://github.com/ksojecki/platform/blob/main/packages/server-platform/docs/oauth-integration.md).
 
 ## Personal access tokens
 
-Authenticated users can mint scoped personal access tokens (`rmpat_...`) from `/api/auth/tokens` (cookie-session only) or the shared account page.
+Signed-in users create scoped tokens (`rmpat_...`) at `/api/auth/tokens` (cookie session only) or on the shared account page.
 
-- Only SHA-256 hashes are stored in `personal_access_tokens` (platform migration 7); plaintext is returned once on creation.
-- Tokens carry explicit `read` and/or `write` scopes (`write` does not imply `read`), default to 7-day expiry (max 365 days), and cap at 20 active tokens per user.
-- Routes are cookie-only by default (fail-closed). Opt a route into bearer PAT auth by declaring `config: { tokenAccess: 'read' | 'write' }` alongside `preHandler: fastify.requireAuthenticatedSession`.
-- When a bearer header is sent to an opted-in route, `requireAuthenticatedSession` authenticates the token without falling back to cookies or clearing browser cookies on failure, and enforces the declared scope before route handlers run.
-- `GET /api/tenants` opts into `tokenAccess: 'read'` so CLI callers can discover their personal tenant.
-- Reusable opaque-token helpers (`generateOpaqueToken`, `hashOpaqueToken`) are exported from `@ksojecki/platform-server-platform`.
+- Only SHA-256 hashes are stored; the plaintext is returned once.
+- Tokens carry `read` and/or `write` scopes (`write` does not imply `read`), expire after 7 days by default (365 at most), and each user has at most 20 active ones.
+- Routes are cookie-only by default. Opt a route in with `config: { tokenAccess: 'read' | 'write' }` and `preHandler: fastify.requireAuthenticatedSession`.
+- `GET /api/tenants` accepts a `read` token.
 
-## Database backends
+## Database
 
-Auth, session, and settings stores return Promises backed by PostgreSQL. Projects declare a PostgreSQL database configuration and provide `DATABASE_URL` (or a configured connection string). `DATABASE_BACKEND` may be omitted or set to `postgres`; other values are rejected. The runtime validates the URL, uses a bounded pool, and checks the required platform migration state at startup without applying DDL or seeding users. Apply migrations and provision the initial administrator through the controlled PostgreSQL tools before starting the application.
+Stores are backed by PostgreSQL. `DATABASE_BACKEND` may be omitted or set to `postgres`; other values are rejected.
 
-The PostgreSQL adapter validates versioned platform migration history at startup and rejects startup DDL and user seeding. Shared migration and administrator provisioning helpers use separate bounded connections.
-
-Platform migration 5 adds `user_avatars`. If you must roll back to an image that only knows migrations 1–4, stop the newer app first and run this transaction in the app's PostgreSQL schema before starting the older image. It removes avatars but preserves profile names and app-scoped migration history.
+Platform migration 5 adds `user_avatars`. To roll back to a release that only knows migrations 1–4, stop the newer app and run this in the app's schema before starting the older one. It removes avatars and keeps profile names and app-scoped migration history.
 
 ```sql
 BEGIN;
@@ -56,4 +67,7 @@ DELETE FROM schema_migrations WHERE scope = 'platform' AND version = 5;
 COMMIT;
 ```
 
-The standard test suite always excludes `*.integration.spec.ts` files, regardless of database environment variables. Run all integration suites with `pnpm run test:integration`. Set `SERVER_PLATFORM_POSTGRES_TEST_URL` to a disposable database to include PostgreSQL tests; without it, the suite skips PostgreSQL tests. PostgreSQL fixtures create and drop isolated synthetic schemas.
+## Links
+
+- [Repository](https://github.com/ksojecki/platform) and [releases](https://github.com/ksojecki/platform/releases)
+- [Licence: MIT](https://github.com/ksojecki/platform/blob/main/LICENSE)

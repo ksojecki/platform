@@ -1,6 +1,6 @@
 // Run a JSON step list in one headless Chrome session and save screenshots.
 //
-//   node tooling/cli/src/browser/capture.mjs <spec.json>
+//   node packages/cli/src/browser/capture.mjs <spec.json>
 //
 // spec = { "outDir": "tmp/browser-check/<run-id>", "steps": [ ... ] }
 // Steps (one key each):

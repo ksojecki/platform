@@ -1,4 +1,4 @@
-# `libs/web-platform`
+# `packages/web-platform`
 
 This library owns shared React behavior for auth, account, and shell UI. Keep project-specific routes and copy in the project app.
 
@@ -27,6 +27,6 @@ This library owns shared React behavior for auth, account, and shell UI. Keep pr
 
 ## Package outputs
 
-- Vite and Vitest resolve this package's source through the `@ksojecki/platform-source` condition.
-- The build emits declarations under this package's `dist/`; project apps bundle runtime code from source.
-- Keep runtime entrypoints out of the package manifest unless a build task emits the referenced JavaScript files.
+- Inside this repository, Vite and Vitest resolve the package's source through the `@ksojecki/platform-source` condition.
+- The build emits JavaScript and declarations under `dist/`, which the published manifest points at.
+- Add an entry point to the manifest only when the build emits the referenced files.

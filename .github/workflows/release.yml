@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+    steps:
+      # Pushes and PR events made with GITHUB_TOKEN start no workflows, so CI would skip the
+      # Version packages PR. A GitHub App token does start them.
+      - name: Create the release bot token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: ./.github/actions/setup
+      - name: Open or update the Version packages PR
+        id: changesets
+        uses: changesets/action@v2.2.0
+        with:
+          commit-message: Version packages
+          pr-title: Version packages
+          github-token: ${{ steps.app-token.outputs.token }}
+
+  gate:
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.gate.outputs.release }}
+      version: ${{ steps.gate.outputs.version }}
+      sha: ${{ steps.gate.outputs.sha }}
+      on-npm: ${{ steps.gate.outputs.on-npm }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          install: false
+      - name: Release only versions set by the Version packages PR
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-gate.mjs
+
+  # Runs without the npm environment and without id-token, so tests never see publish credentials.
+  verify:
+    needs: gate
+    if: needs.gate.outputs.release == 'true' && needs.gate.outputs.on-npm == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: platform_test
+          POSTGRES_PASSWORD: platform_test
+          POSTGRES_DB: platform_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U platform_test -d platform_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SERVER_PLATFORM_POSTGRES_TEST_URL: postgresql://platform_test:platform_test@localhost:5432/platform_test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm run lint
+      # Build first: typecheck and tests read the packages' build output.
+      - run: pnpm run build
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run verify:standalone
+
+  publish-npm:
+    needs: [gate, verify]
+    if: needs.gate.outputs.release == 'true' && needs.gate.outputs.on-npm == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm run build
+      - name: Publish to npmjs
+        env:
+          # Only for the first publish of each package, before its trusted publisher exists; OIDC otherwise.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_CI_PUBLISH }}
+        run: |
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmjs.npmrc"
+          : > "$NPM_CONFIG_USERCONFIG"
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            printf '%s\n' "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
+          fi
+          node scripts/publish-packages.mjs
+
+  tag:
+    needs: [gate, publish-npm]
+    if: >-
+      always() && needs.gate.result == 'success' && needs.gate.outputs.release == 'true' &&
+      (needs.publish-npm.result == 'success' ||
+      (needs.publish-npm.result == 'skipped' && needs.gate.outputs.on-npm == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The notes come from the versioned commit, not from whatever was pushed last.
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          SHA: ${{ needs.gate.outputs.sha }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already exists."
+            exit 0
+          fi
+          node scripts/release-notes.mjs > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

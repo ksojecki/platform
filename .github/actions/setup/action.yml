@@ -1,0 +1,19 @@
+name: Setup workspace
+description: Install pnpm, the Node.js version from .node-version and the workspace dependencies. Check out first.
+
+inputs:
+  install:
+    description: Whether to install the dependencies.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/setup@v3
+      with:
+        node-version-file: .node-version
+        cache: true
+        install: false
+    - if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile --no-runtime

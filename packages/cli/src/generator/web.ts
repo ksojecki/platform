@@ -152,7 +152,7 @@ function writeWebSourceFiles(
   );
   writeFile(tree, joinPathFragments(webRoot, 'src/entry-client.tsx'), createEntryClient());
   writeFile(tree, joinPathFragments(webRoot, 'src/entry-server.tsx'), createEntryServer());
-  writeFile(tree, joinPathFragments(webRoot, 'src/styles.css'), createStylesCss(options));
+  writeFile(tree, joinPathFragments(webRoot, 'src/styles.css'), createStylesCss());
   writeFile(tree, joinPathFragments(webRoot, 'src/app/i18n/i18n.ts'), createI18nSetup(options));
   writeFile(tree, joinPathFragments(webRoot, 'src/app/projectConfig.ts'), createWebProjectConfig());
   writeFile(tree, joinPathFragments(webRoot, 'src/app/routes.tsx'), createRoutes());

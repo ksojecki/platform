@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/platform-cli",
-  "version": "0.0.1",
+  "version": "0.0.0",
   "description": "Command-line tools that generate and run Ksojecki platform projects.",
   "homepage": "https://github.com/ksojecki/platform#readme",
   "bugs": {

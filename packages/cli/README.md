@@ -1,19 +1,60 @@
-# Platform CLI
+# @ksojecki/platform-cli
 
-Run `node ./tooling/cli/bin/setup-certs.ts` from the workspace root, or run `pnpm run setup:certs`, to create local HTTPS development certificates. The CLI command also works from a nested workspace directory and locates the platform root automatically.
+Project generator, development launcher and Vite configuration for platform applications.
 
-This workspace provides the platform project generator and development launcher. It runs on Node.js 26 and uses the platform workspace directly, without a build step.
+Requires Node.js 26 and pnpm.
 
-The `generate-project`, `launch-project`, `setup-certs`, and `start-project` binaries use Citty for argument parsing and generated help. Each command also validates its project-specific arguments before accessing the workspace or changing files.
+## Install
 
-From the workspace root, run `pnpm --filter=@ksojecki/platform-cli exec generate-project <name>` to scaffold a project. Run `pnpm --filter=@ksojecki/platform-cli exec launch-project <name>` to launch an existing project. The launcher starts `turbo watch dev` for the API workspace, waits for HTTPS readiness, and opens Chrome. Add `--no-browser` to keep the server in the terminal. Turbo rebuilds the API when its source or shared dependencies change; Vite middleware serves web source and SSR during development.
+To create a new repository, nothing needs installing:
 
-Generated APIs require a project-specific PostgreSQL `DATABASE_URL`. Development startup creates a missing database when the connection role has `CREATEDB`, applies migrations, and starts the API; existing databases do not require that privilege. It never provisions users. Use `db:status`, `db:migrate`, and `db:initialize` for controlled schema inspection, migration, and initial administrator provisioning from `AUTH_INITIAL_USER_EMAIL` and `AUTH_INITIAL_USER_PASSWORD`. See [Project Databases](../../docs/architecture/project-database.md).
+```sh
+pnpm --package=@ksojecki/platform-cli dlx generate-project my-app --standalone --dir my-app
+```
 
-`start-project` loads and initializes server telemetry before importing the API only when `OTEL_ENABLED=true`. See [Observability](../../docs/observability/README.md) for exporter settings.
+Generated projects already depend on the CLI. To add it to your own project:
 
-Project ports, URLs, and environment loading come from `libs/shared/src/lib/workspaceConfig.ts`. The API workspace `dev` and `serve` scripts run the compiled API directly; the root `dev:<project>` command uses the launcher with Chrome, while `serve:<project>` runs Turbo watch directly.
+```sh
+npm install --save-dev @ksojecki/platform-cli
+```
 
-Run either command with `--help` for usage. Commands locate the platform workspace by walking upward from the current directory and validate its root package and Turbo configuration.
+The binaries need no peer dependencies. The `@ksojecki/platform-cli/vite` entry needs `vite` and `vitest`, and API builds need `@ksojecki/platform-server-platform`:
 
-For a separate headless browser inspection session, import `src/browser/headless-chrome-devtools.mjs` from a short Node.js script. The helper uses Chrome for Testing from `PUPPETEER_CACHE_DIR` (default `tmp/puppeteer`), installing the stable build there on a cache miss, then starts Chrome DevTools MCP over stdio with an isolated profile. It does not alter the normal launcher. The current `node_repl` tool sandbox blocks Node's `node:process` import, so the SDK stdio client cannot run there. The `headless-browser-check` skill documents tool discovery, calls, and session cleanup.
+```sh
+npm install --save-dev @ksojecki/platform-cli vite vitest @ksojecki/platform-server-platform
+```
+
+## Usage
+
+After generating a standalone project:
+
+```sh
+cd my-app
+pnpm install
+cp .env.example .env.local   # set DATABASE_URL
+pnpm exec setup-certs        # local HTTPS certificate
+pnpm run dev
+```
+
+A package's Vitest config:
+
+```ts
+import { vitestNodeConfig } from '@ksojecki/platform-cli/vite';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig(vitestNodeConfig(import.meta.url));
+```
+
+## Commands
+
+Each command has `--help`.
+
+- `generate-project <name>`: without `--standalone`, adds `apps/<name>/{server,web}` to the current pnpm and Turbo monorepo. The workspace must list `apps/*/*` in `packages` and have catalog entries for the platform packages and `@ksojecki/purpose-ui`, because the generated manifests use `catalog:`. Options: `--standalone`, `--dir`, `--scope`, `--platform-version`, `--tarball-dir`.
+- `launch-project <name>`: runs `turbo watch dev` for the API, waits for HTTPS and opens Chrome. `--no-browser` keeps the server in the terminal.
+- `start-project <name>`: creates a missing development database (the role needs `CREATEDB`), applies migrations and starts the compiled API. It never creates users; use the project's `db:initialize` for the first administrator. Telemetry starts only with `OTEL_ENABLED=true`.
+- `setup-certs`: creates the local HTTPS certificate in `.cert/`.
+
+## Links
+
+- [Repository](https://github.com/ksojecki/platform) and [releases](https://github.com/ksojecki/platform/releases)
+- [Licence: MIT](https://github.com/ksojecki/platform/blob/main/LICENSE)

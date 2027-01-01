@@ -1,0 +1,12 @@
+schema: spec-driven
+
+context: |
+  A pnpm and Turbo monorepo that publishes the @ksojecki/platform-* packages from packages/.
+  AGENTS.md and the nearest packages/<name>/AGENTS.md are the rules for design and implementation.
+  This repository is public: never name private applications, hosts or people.
+  Write every artifact in English. Name spec capabilities after the package they describe.
+
+rules:
+  proposal:
+    - List the affected packages under Impact.
+    - State whether the change ships (changeset with a bump) or not (pnpm changeset --empty).

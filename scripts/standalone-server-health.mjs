@@ -129,7 +129,7 @@ export async function verifyServerStarts(appDir) {
 }
 
 async function withTemporaryDatabase(baseUrl, onDatabase) {
-  const { Client } = createRequire(new URL('../tooling/cli/package.json', import.meta.url))('pg');
+  const { Client } = createRequire(new URL('../packages/cli/package.json', import.meta.url))('pg');
   const databaseName = `platform_scaffold_${randomUUID().replaceAll('-', '')}`;
   const databaseUrl = new URL(baseUrl);
   databaseUrl.pathname = `/${databaseName}`;

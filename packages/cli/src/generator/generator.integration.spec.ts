@@ -53,9 +53,9 @@ describe('generated project build and typecheck', () => {
       ...parsedConfig.options,
       customConditions: ['@ksojecki/platform-source'],
       paths: {
-        '@ksojecki/platform-shared': [resolve(workspaceRoot, 'libs/shared/src/index.ts')],
+        '@ksojecki/platform-shared': [resolve(workspaceRoot, 'packages/shared/src/index.ts')],
         '@ksojecki/platform-server-platform': [
-          resolve(workspaceRoot, 'libs/server-platform/src/index.ts'),
+          resolve(workspaceRoot, 'packages/server-platform/src/index.ts'),
         ],
       },
       declarationMap: false,
@@ -93,12 +93,12 @@ describe('generated project build and typecheck', () => {
     const sourceFileNames = program.getSourceFiles().map((sourceFile) => sourceFile.fileName);
     expect(
       sourceFileNames.some((filePath) =>
-        filePath.endsWith('/libs/shared/src/lib/workspaceConfig.ts'),
+        filePath.endsWith('/packages/shared/src/lib/workspaceConfig.ts'),
       ),
     ).toBe(true);
     expect(
       sourceFileNames.some((filePath) =>
-        filePath.endsWith('/libs/server-platform/src/lib/startProjectServer.ts'),
+        filePath.endsWith('/packages/server-platform/src/lib/startProjectServer.ts'),
       ),
     ).toBe(true);
   }, 60_000);
@@ -123,12 +123,17 @@ describe('generated project build and typecheck', () => {
       const workspacePackages = resolve(apiRoot, 'node_modules/@ksojecki');
       mkdirSync(workspacePackages, { recursive: true });
       symlinkSync(
-        resolve(workspaceRoot, 'libs/server-platform'),
+        resolve(workspaceRoot, 'packages/server-platform'),
         resolve(workspacePackages, 'platform-server-platform'),
         'dir',
       );
       symlinkSync(
-        resolve(workspaceRoot, 'tooling/cli'),
+        resolve(workspaceRoot, 'packages/shared'),
+        resolve(workspacePackages, 'platform-shared'),
+        'dir',
+      );
+      symlinkSync(
+        resolve(workspaceRoot, 'packages/cli'),
         resolve(workspacePackages, 'platform-cli'),
         'dir',
       );

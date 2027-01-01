@@ -1,12 +1,12 @@
-# `libs/shared`
+# `packages/shared`
 
 This library owns shared DTOs and workspace configuration helpers. Keep project-specific code out of it.
 
 ## Ownership
 
-- Treat this folder as platform code for both projects.
+- Treat this folder as platform code for every consuming application.
 - Keep exports stable. Changes here can affect backend and frontend code at once.
-- Move project-only logic to `projects/*` or a project library.
+- Move project-only logic to the consuming project or a library in that project.
 
 ## Validation
 

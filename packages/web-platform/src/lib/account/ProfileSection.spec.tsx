@@ -93,10 +93,7 @@ describe('ProfileSection', () => {
       body: JSON.stringify(names),
       credentials: 'include',
     });
-    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveProperty(
-      'value',
-      'Ada L.',
-    );
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveProperty('value', 'Ada L.');
   });
 
   it('rejects a blank display name and a too-long first name without sending a request', async () => {
