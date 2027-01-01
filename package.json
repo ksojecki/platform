@@ -22,7 +22,7 @@
     "check:module-names": "node ./scripts/check-module-names.mjs",
     "check:specs": "openspec validate --all --strict",
     "verify:standalone": "node ./scripts/verify-standalone-scaffold.mjs",
-    "verify": "pnpm run check:ui && pnpm run check:dead-code && pnpm run check:reexports && pnpm run check:contract-names && pnpm run check:duplication && pnpm run check:module-names && pnpm run check:specs && pnpm run format:check && pnpm run lint && turbo run build test typecheck && pnpm run test:scripts && pnpm run test:integration",
+    "verify": "pnpm run check:ui && pnpm run check:dead-code && pnpm run check:reexports && pnpm run check:contract-names && pnpm run check:duplication && pnpm run check:module-names && pnpm run check:specs && pnpm run format:check && pnpm run lint && turbo run build test typecheck && pnpm run test:scripts && pnpm run test:integration && pnpm run verify:standalone",
     "prepare": "husky"
   },
   "devDependencies": {

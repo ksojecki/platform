@@ -4,7 +4,7 @@ What `generate-project` from [`@ksojecki/platform-cli`](../../packages/cli/READM
 
 ## Modes
 
-- Monorepo: `generate-project <name>` inside a pnpm and Turbo monorepo creates `apps/<name>/{server,web}`, Turbo configs and the `dev:`, `serve:` and `build:` root scripts. Platform packages and `@ksojecki/purpose-ui` are `catalog:` dependencies.
+- Monorepo: `generate-project <name>` inside a pnpm and Turbo monorepo creates `apps/<name>/{server,web}`, Turbo configs and the `dev:`, `serve:` and `build:` root scripts. Platform packages and `@ksojecki/purpose-ui` are `catalog:` dependencies, so the workspace must already have those catalog entries; the generator does not add them.
 - Standalone: `generate-project <name> --standalone --dir <path> [--scope @acme] [--tarball-dir <dir>] [--platform-version <ver>]` creates `server/` and `web/` at the root with their own `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json`, `.gitignore`, `.env.example`, `README.md` and `Dockerfile`.
 
 `pnpm run verify:standalone` scaffolds a standalone app from locally packed tarballs, builds, typechecks, tests and starts it. The start check waits for `/health-check` and needs `SERVER_PLATFORM_POSTGRES_TEST_URL`; without it the check is skipped locally and fails in CI.

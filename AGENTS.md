@@ -19,7 +19,7 @@
 - This repository and its history are public. Never add private hostnames, email addresses, runner names, names of private applications or other private data.
 - CI runs only on GitHub-hosted runners.
 - Write code and documentation in English.
-- Every change carries a changeset (`pnpm changeset`, or `pnpm changeset --empty` when nothing ships). All packages share one fixed version.
+- Every change to a package carries a changeset (`pnpm changeset`, or `pnpm changeset --empty` when nothing ships). All packages share one fixed version.
 - Name files and folders for what they hold: no `utils`, `helpers`, `common` or `misc`.
 - Never add `oxlint-disable` or `eslint-disable` comments.
 - Each test file has exactly one top-level `describe`. Older specs with top-level `test` calls are not yet converted.

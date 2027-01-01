@@ -49,7 +49,7 @@ export default defineConfig(vitestNodeConfig(import.meta.url));
 
 Each command has `--help`.
 
-- `generate-project <name>`: without `--standalone`, adds `apps/<name>/{server,web}` to the current pnpm and Turbo monorepo. Options: `--standalone`, `--dir`, `--scope`, `--platform-version`, `--tarball-dir`.
+- `generate-project <name>`: without `--standalone`, adds `apps/<name>/{server,web}` to the current pnpm and Turbo monorepo. The workspace must list `apps/*/*` in `packages` and have catalog entries for the platform packages and `@ksojecki/purpose-ui`, because the generated manifests use `catalog:`. Options: `--standalone`, `--dir`, `--scope`, `--platform-version`, `--tarball-dir`.
 - `launch-project <name>`: runs `turbo watch dev` for the API, waits for HTTPS and opens Chrome. `--no-browser` keeps the server in the terminal.
 - `start-project <name>`: creates a missing development database (the role needs `CREATEDB`), applies migrations and starts the compiled API. It never creates users; use the project's `db:initialize` for the first administrator. Telemetry starts only with `OTEL_ENABLED=true`.
 - `setup-certs`: creates the local HTTPS certificate in `.cert/`.

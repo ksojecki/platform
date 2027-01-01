@@ -4,7 +4,7 @@ All five packages share one version and are released together.
 
 ## How a release happens
 
-1. Every change lands with a changeset (`pnpm changeset`).
+1. Every change to a package lands with a changeset (`pnpm changeset`).
 2. On each push to `main`, the [release workflow](../.github/workflows/release.yml) opens or updates the **Version packages** PR.
 3. Merging that PR releases: the workflow runs the checks in a job with no publish credentials, then builds and publishes the packages to npm, and creates the `v<version>` tag and GitHub release. If a check fails, nothing is published or tagged.
 
