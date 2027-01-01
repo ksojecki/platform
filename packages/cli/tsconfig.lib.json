@@ -5,9 +5,11 @@
     "outDir": "dist",
     "emitDeclarationOnly": false,
     "rewriteRelativeImportExtensions": true,
+    "allowJs": true,
+    "importHelpers": false,
     "lib": ["es2023"],
     "types": ["node"]
   },
-  "include": ["bin/**/*.ts", "src/**/*.ts"],
+  "include": ["bin/**/*.ts", "src/**/*.ts", "src/**/*.mjs"],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.spec.helpers.ts"]
 }

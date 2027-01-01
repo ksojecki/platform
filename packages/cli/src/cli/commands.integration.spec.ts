@@ -123,8 +123,9 @@ test.skipIf(!process.env.SERVER_PLATFORM_POSTGRES_TEST_URL)(
       path.join(workspaceRoot, 'package.json'),
       JSON.stringify({ name: '@ksojecki/platform-source' }),
     );
-    writeFileSync(path.join(workspaceRoot, 'turbo.json'), JSON.stringify({ tasks: {} }));
+    writeFileSync(path.join(workspaceRoot, 'pnpm-workspace.yaml'), '');
     writeFileSync(path.join(apiRoot, 'package.json'), JSON.stringify({}));
+    writeFileSync(path.join(apiRoot, 'turbo.json'), JSON.stringify({ extends: ['//'] }));
     writeFileSync(
       path.join(workspaceRoot, 'apps', projectName, '.env'),
       'FIXTURE_ENV=from-project-env\nPORT=3000\n',
@@ -194,6 +195,7 @@ test('generate-project creates workspaces under the discovered temporary root', 
       path.join(temporaryRoot, 'package.json'),
       JSON.stringify({ name: '@ksojecki/platform-source', scripts: {} }),
     );
+    writeFileSync(path.join(temporaryRoot, 'pnpm-workspace.yaml'), '');
     writeFileSync(path.join(temporaryRoot, 'turbo.json'), JSON.stringify({ tasks: {} }));
     const nestedDirectory = path.join(temporaryRoot, 'apps', 'nested');
     mkdirSync(nestedDirectory, { recursive: true });

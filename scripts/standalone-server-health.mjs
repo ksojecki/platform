@@ -1,8 +1,11 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { get } from 'node:https';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
+import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 async function findFreePort() {
@@ -63,10 +66,20 @@ async function isHealthy(url) {
   }
 }
 
-async function waitForHealth(url, child) {
+// `fetch` cannot trust a single self-signed certificate, so dev mode is probed with `node:https`.
+function isHealthyOverHttps(url, ca) {
+  return new Promise((resolve) => {
+    get(url, { ca, signal: AbortSignal.timeout(2_000) }, (response) => {
+      response.resume();
+      resolve(response.statusCode === 200);
+    }).on('error', () => resolve(false));
+  });
+}
+
+async function waitForHealth(url, child, probe = isHealthy) {
   let healthy = false;
   await waitUntil(async () => {
-    healthy = child.exitCode === null && (await isHealthy(url));
+    healthy = child.exitCode === null && (await probe(url));
 
     return healthy || child.exitCode !== null;
   }, 60_000);
@@ -89,12 +102,9 @@ function createServerEnv(port, databaseUrl) {
   };
 }
 
-async function checkServerHealth(appDir, databaseUrl) {
-  const port = await findFreePort();
-  const env = createServerEnv(port, databaseUrl);
-  const server = ['--filter', '@acme/demo-app-server', 'run'];
-  execFileSync('pnpm', [...server, 'db:migrate'], { cwd: appDir, env, stdio: 'inherit' });
-  const child = spawn('pnpm', [...server, 'start'], {
+// Runs the server script, waits until `/health-check` answers 200 and stops the server.
+async function checkScriptHealth({ appDir, env, script, url, probe }) {
+  const child = spawn('pnpm', ['--filter', '@acme/demo-app-server', 'run', script], {
     cwd: appDir,
     env,
     stdio: 'inherit',
@@ -106,12 +116,66 @@ async function checkServerHealth(appDir, databaseUrl) {
   };
   process.once('SIGINT', abort).once('SIGTERM', abort);
   try {
-    await waitForHealth(`http://127.0.0.1:${String(port)}/health-check`, child);
-    console.log('[verify-standalone] Generated server is healthy.');
+    await waitForHealth(url, child, probe);
+    console.log(`[verify-standalone] Generated server is healthy (${script}).`);
   } finally {
     await stopProcessGroup(child);
     process.removeListener('SIGINT', abort).removeListener('SIGTERM', abort);
   }
+}
+
+async function checkServerHealth(appDir, databaseUrl) {
+  const port = await findFreePort();
+  const env = createServerEnv(port, databaseUrl);
+  execFileSync('pnpm', ['--filter', '@acme/demo-app-server', 'run', 'db:migrate'], {
+    cwd: appDir,
+    env,
+    stdio: 'inherit',
+  });
+  await checkScriptHealth({
+    appDir,
+    env,
+    script: 'start',
+    url: `http://127.0.0.1:${String(port)}/health-check`,
+  });
+}
+
+function createDevCertificate(appDir) {
+  const certDir = path.join(appDir, '.cert');
+  const certPath = path.join(certDir, 'localhost-cert.pem');
+  mkdirSync(certDir, { recursive: true });
+  const options = '-x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost'.split(' ');
+  execFileSync(
+    'openssl',
+    [
+      'req',
+      ...options,
+      '-addext',
+      'subjectAltName=IP:127.0.0.1',
+      '-keyout',
+      path.join(certDir, 'localhost-key.pem'),
+      '-out',
+      certPath,
+    ],
+    { stdio: 'ignore' },
+  );
+
+  return readFileSync(certPath);
+}
+
+// `start-project` runs from `server/`, which has its own turbo.json as a Turbo package
+// configuration does; it must still find the repository root.
+async function checkDevServerHealth(appDir, databaseUrl) {
+  const port = await findFreePort();
+  const certificate = createDevCertificate(appDir);
+  writeFileSync(path.join(appDir, 'server/turbo.json'), '{ "extends": ["//"] }\n');
+  await checkScriptHealth({
+    appDir,
+    env: createServerEnv(port, databaseUrl),
+    script: 'dev',
+    url: `https://127.0.0.1:${String(port)}/health-check`,
+    probe: (url) => isHealthyOverHttps(url, certificate),
+  });
 }
 
 export async function verifyServerStarts(appDir) {
@@ -125,7 +189,10 @@ export async function verifyServerStarts(appDir) {
     );
     return;
   }
-  await withTemporaryDatabase(baseUrl, (databaseUrl) => checkServerHealth(appDir, databaseUrl));
+  await withTemporaryDatabase(baseUrl, async (databaseUrl) => {
+    await checkServerHealth(appDir, databaseUrl);
+    await checkDevServerHealth(appDir, databaseUrl);
+  });
 }
 
 async function withTemporaryDatabase(baseUrl, onDatabase) {

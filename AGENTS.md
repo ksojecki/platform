@@ -23,4 +23,4 @@
 - Name files and folders for what they hold: no `utils`, `helpers`, `common` or `misc`.
 - Never add `oxlint-disable` or `eslint-disable` comments.
 - Each test file has exactly one top-level `describe`. Older specs with top-level `test` calls are not yet converted.
-- Pin dependency versions exactly in the root manifest and use `workspace:*` between packages.
+- Pin dependency versions exactly in the root manifest and use `workspace:*` between packages (`workspace:^` in `peerDependencies`, so later patches satisfy them).
